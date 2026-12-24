@@ -9,9 +9,21 @@
  * target's renderer never answers, which is how a working extension looks broken.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { WebSocket } from "ws";
+
+const EXT = resolve(new URL("..", import.meta.url).pathname);
+
+/* ws is the only dependency and only this harness needs it, so a fresh clone
+ * bootstraps it on demand. node_modules/ is gitignored and never committed. */
+if (!existsSync(join(EXT, "node_modules", "ws"))) {
+  const npm = spawnSync("npm", ["install", "--no-save", "--no-audit", "--no-fund"], { cwd: EXT, stdio: ["ignore", "inherit", "inherit"] });
+  if (npm.error || npm.status !== 0) {
+    console.error("FAIL  could not install ws — the CDP harness needs it (npm install --no-save)");
+    process.exit(2);
+  }
+}
+const { WebSocket } = await import("ws");
 
 /* Vivaldi is the house browser, but it is not installed on every box, so fall
  * back to any Chromium-family build that accepts --load-extension from the
@@ -24,7 +36,6 @@ function pickBrowser() {
   return "vivaldi";
 }
 const BIN = pickBrowser();
-const EXT = resolve(new URL("..", import.meta.url).pathname);
 const PORT = 9489;
 /* the profile must sit directly under /tmp: a longer TMPDIR pushes Chromium's
  * singleton socket past the 108-char path limit and the browser dies at startup */

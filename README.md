@@ -37,7 +37,9 @@ pagespeed-check/
 ├── lib/
 │   ├── browser-api.js  cross-browser API shim
 │   └── url.js          URL normalisation
-└── tools/              verify.sh (gate) · load-test.mjs · make-icons.sh
+├── tests/              test_url.mjs — the unit suite the gate runs
+├── tools/              verify.sh (gate) · load-test.mjs · make-icons.sh
+└── package.json        dev only: the load test's CDP harness needs ws
 ```
 
 ## Install
@@ -49,6 +51,20 @@ No build step — it's plain files:
 3. **Load unpacked** → select this folder
 
 Works in Chrome, Edge, Brave and Vivaldi. After editing code, press the ↻ reload icon on the extensions page.
+
+## Tests
+
+A fresh clone runs its own gate — nothing outside this folder is needed:
+
+```sh
+git clone https://github.com/whatyoutalkingboutwillis/pagespeed-check
+cd pagespeed-check
+bash tools/verify.sh         # syntax, manifest shape, and the URL/refusal unit suite (tests/test_url.mjs)
+node tools/load-test.mjs     # loads the extension in a real headless browser and checks its claims
+```
+
+- `tools/verify.sh` needs only `node` and `python3`. It runs `tests/test_url.mjs` and exits non-zero if any check fails; point `PSI_TEST_URL` at a deliberately failing suite to prove the gate refuses it.
+- `tools/load-test.mjs` needs a Chromium-family browser that accepts `--load-extension` (Vivaldi, Opera, Brave or Chromium — branded Google Chrome refuses it). Its one dependency, `ws` (declared in `package.json`), is installed into `node_modules/` on first run if missing. `node_modules/` is never committed.
 
 ## Privacy
 

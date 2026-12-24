@@ -14,7 +14,7 @@ python3 -c "import json;json.load(open('manifest.json'))" && echo "ok    manifes
 # which binds the `||` to the ECHO, not the test: a red suite still printed "ok"
 # and the gate said VERIFIED. Capture the exit code with `if out=$(...)`.
 # PSI_TEST_URL lets the regression test point the gate at a deliberately failing suite.
-TEST_URL="${PSI_TEST_URL:-../tests/test_url.mjs}"
+TEST_URL="${PSI_TEST_URL:-tests/test_url.mjs}"
 if out=$(node "$TEST_URL" 2>&1); then
   echo "  ok    test_url.mjs — $(printf '%s\n' "$out" | tail -1)"
 else

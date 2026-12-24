@@ -1,0 +1,9 @@
+{
+  "name": "pagespeed-check",
+  "version": "2.0.3",
+  "private": true,
+  "description": "Dev tooling for the PageSpeed Checker extension: the CDP load test needs ws. The extension itself has no build step.",
+  "devDependencies": {
+    "ws": "^8.18.0"
+  }
+}
