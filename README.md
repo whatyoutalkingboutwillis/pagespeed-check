@@ -34,9 +34,10 @@
 pagespeed-check/
 ├── manifest.json       MV3, minimal permissions
 ├── background.js       service worker — builds the PageSpeed URL and opens it
-└── lib/
-    ├── browser-api.js  cross-browser API shim
-    └── url.js          URL normalisation
+├── lib/
+│   ├── browser-api.js  cross-browser API shim
+│   └── url.js          URL normalisation
+└── tools/              verify.sh (gate) · load-test.mjs · make-icons.sh
 ```
 
 ## Install
